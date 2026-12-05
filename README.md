@@ -46,7 +46,12 @@ Requirements: Android Studio with Android SDK 37. The app runs on Android 10 (AP
 ./gradlew :app:assembleDebug        # build
 ./gradlew :app:installDebug         # install on a connected device / emulator
 ./gradlew :app:testDebugUnitTest    # JVM unit tests (parsers, hours, due-date logic)
+./gradlew :app:connectedDebugAndroidTest  # device tests (Keystore-encrypted logins, settings)
 ```
+
+Gradle runs on JDK 25. The device tests clear the app's saved logins and settings on the device they run on, so use an emulator. If more than one device is connected, choose one with `ANDROID_SERIAL=emulator-5554`.
+
+GitHub Actions (`.github/workflows/ci.yml`) runs on every push to `main` and on every pull request. One job runs the unit tests and lint and builds the debug APK. The other runs the device tests on an API 34 emulator. Test reports and the APK are uploaded as build artifacts.
 
 The Saved logins page needs a screen lock. On an emulator, set a PIN in *Settings → Security* first.
 
