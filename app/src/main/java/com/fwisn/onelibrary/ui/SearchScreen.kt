@@ -178,7 +178,9 @@ private fun SectionHeader(lib: Library, sec: SearchSection) {
 @Composable
 private fun ResultCard(r: SearchResult, onClick: () -> Unit) {
     Card(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
-        Column(Modifier.padding(16.dp)) {
+        Row(Modifier.padding(16.dp)) {
+        BookCover(r.coverUrls, width = 56.dp)
+        Column(Modifier.padding(start = 16.dp)) {
             Text(r.title, style = MaterialTheme.typography.titleMedium, maxLines = 3, overflow = TextOverflow.Ellipsis)
             val meta = listOfNotNull(r.author, r.year, r.type).joinToString(" · ")
             if (meta.isNotEmpty()) {
@@ -192,6 +194,7 @@ private fun ResultCard(r: SearchResult, onClick: () -> Unit) {
             }
             Spacer(Modifier.height(8.dp))
             AvailabilityLine(r)
+        }
         }
     }
 }
@@ -214,8 +217,13 @@ private fun ResultDetailsDialog(lib: Library, r: SearchResult, onDismiss: () -> 
         title = { Text(r.title, maxLines = 4, overflow = TextOverflow.Ellipsis) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                listOfNotNull(r.author, r.year, r.type, lib.shortName).forEach {
-                    Text(it, style = MaterialTheme.typography.bodyMedium)
+                Row {
+                    BookCover(r.coverUrls, width = 96.dp)
+                    Column(Modifier.padding(start = 16.dp)) {
+                        listOfNotNull(r.author, r.year, r.type, lib.shortName).forEach {
+                            Text(it, style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
                 }
                 Spacer(Modifier.height(12.dp))
                 AvailabilityLine(r)

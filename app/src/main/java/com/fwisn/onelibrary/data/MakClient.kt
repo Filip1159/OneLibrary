@@ -309,6 +309,11 @@ object MakParser {
             availabilityText = null,
             holdings = holdings,
             url = url,
+            // The cover sits in the column before the description; a missing one loads as an empty image.
+            coverUrls = listOfNotNull(
+                column.previousElementSiblings().firstNotNullOfOrNull { it.selectFirst("img.img-cover") }
+                    ?.absUrl("src")?.takeIf { it.startsWith("https://") },
+            ),
         )
     }
 

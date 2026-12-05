@@ -25,6 +25,10 @@ data class SearchResult(
     val holdings: List<Holding>,
     /** The record in the library's own catalogue. */
     val url: String,
+    /** ISBNs of the edition, normalised (digits and X only). */
+    val isbns: List<String> = emptyList(),
+    /** Cover image candidates, best first; the app shows the first one that loads. */
+    val coverUrls: List<String> = emptyList(),
 )
 
 data class SearchPage(

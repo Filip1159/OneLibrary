@@ -47,6 +47,9 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.jsoup)
     implementation(libs.androidx.work.runtime.ktx)
+    // Cover images in search results.
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
     testImplementation(libs.junit)
     // Android's org.json is only a stub in JVM unit tests; use the real one there.
     testImplementation(libs.org.json)

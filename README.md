@@ -4,8 +4,8 @@ An Android app for two public libraries in Lower Silesia: the **Wrocław** city 
 
 <p align="center">
   <img src="docs/screenshots/loans.png" width="240" alt="My loans: one tab per library">
-  <img src="docs/screenshots/search.png" width="240" alt="Searching for Nesbø, filtered to Wrocław">
-  <img src="docs/screenshots/availability.png" width="240" alt="Królestwo by Jo Nesbø: branches that have it and today's opening hours">
+  <img src="docs/screenshots/search.png" width="240" alt="Searching for Nesbø, filtered to Trzebnica, with book covers">
+  <img src="docs/screenshots/availability.png" width="240" alt="Królestwo by Jo Nesbø: cover, availability and today's opening hours">
 </p>
 
 ## Features
@@ -19,6 +19,7 @@ An Android app for two public libraries in Lower Silesia: the **Wrocław** city 
 - One query searches both catalogues; you don't need to log in.
 - Filter chips (**Both** / **Wrocław** / **Trzebnica**) show how many results each library has.
 - Each result shows its author, year, format (book, audiobook…) and how many branches have a copy.
+- Book covers: Trzebnica's come from its own catalogue. Wrocław's catalogue has none, so the app looks them up by ISBN on Google Books and Open Library. That finds roughly half of them; the rest show a placeholder.
 - Open a result to see which branches have it on the shelf, **whether each one is open today**, and a map link for each branch.
 
 <p align="center">
@@ -51,7 +52,7 @@ Requirements: Android Studio with Android SDK 37. The app runs on Android 10 (AP
 
 Gradle runs on JDK 25. The device tests clear the app's saved logins and settings on the device they run on, so use an emulator. If more than one device is connected, choose one with `ANDROID_SERIAL=emulator-5554`.
 
-GitHub Actions (`.github/workflows/ci.yml`) runs on every push to `main` and on every pull request. One job runs the unit tests and lint and builds the debug APK. The other runs the device tests on an API 34 emulator. Test reports and the APK are uploaded as build artifacts.
+GitHub Actions (`.github/workflows/ci.yml`) runs on every push to `master` and on every pull request. One job runs the unit tests and lint and builds the debug APK. The other runs the device tests on an API 34 emulator. Test reports and the APK are uploaded as build artifacts.
 
 The Saved logins page needs a screen lock. On an emulator, set a PIN in *Settings → Security* first.
 
@@ -75,9 +76,10 @@ app/src/main/java/com/fwisn/onelibrary/
 │   ├── MakClient.kt         Trzebnica (MAK / szukamksiazki.pl)
 │   ├── BranchHours.kt       opening hours scraped from the libraries' websites
 │   ├── LibraryMaps.kt       map links for the branches
+│   ├── Covers.kt            cover lookup by ISBN (Google Books, Open Library)
 │   ├── SessionStore.kt      tokens and Keystore-encrypted passwords
 │   └── DueSoon.kt           picks loans due soon and writes the notification text
 └── ui/                      Jetpack Compose screens (Material 3)
 ```
 
-Built with Kotlin, Jetpack Compose (Material 3), WorkManager and jsoup.
+Built with Kotlin, Jetpack Compose (Material 3), WorkManager, jsoup and Coil.

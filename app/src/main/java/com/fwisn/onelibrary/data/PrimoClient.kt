@@ -124,10 +124,23 @@ class PrimoClient : LibraryBackend {
             res = Http.request(url, headers = JSON_HEADERS + ("Authorization" to "Bearer ${guestToken()}"))
         }
         if (res.code != 200) throw LibraryException("Search failed (HTTP ${res.code}).")
-        try {
+        val parsed = try {
             PrimoSearchParser.parse(res.body, page, searchPageSize)
         } catch (e: Exception) {
             throw LibraryException("Could not read the search results: ${e.message}")
+        }
+        parsed.copy(results = Covers.withGoogleCovers(parsed.results, googleCovers(parsed.results)))
+    }
+
+    /** One Google Books request for the whole page; covers are optional, so any failure means none. */
+    private fun googleCovers(results: List<SearchResult>): Map<String, String> {
+        val isbns = results.flatMap { it.isbns }.distinct()
+        if (isbns.isEmpty()) return emptyMap()
+        return try {
+            val res = Http.request(Covers.googleLookupUrl(isbns))
+            if (res.code == 200) Covers.parseGoogle(res.body) else emptyMap()
+        } catch (e: Exception) {
+            emptyMap()
         }
     }
 
@@ -221,8 +234,14 @@ object PrimoSearchParser {
             availableCount > 0 -> "Available at $availableCount of ${holdings.size} branches"
             else -> "On loan in all ${holdings.size} branches"
         }
+        val addata = pnx.optJSONObject("addata")
         val year = first(display, "creationdate")
-            ?: first(pnx.optJSONObject("addata"), "date")
+            ?: first(addata, "date")
+        val isbnsJson = addata?.optJSONArray("isbn")
+        val isbns = (0 until (isbnsJson?.length() ?: 0))
+            .mapNotNull { isbnsJson?.optString(it)?.let(Covers::normalizeIsbn) }
+            .distinct()
+            .take(Covers.MAX_ISBNS)
         return SearchResult(
             id = recordId,
             title = LoansParser.shortTitle(first(display, "title") ?: "(untitled)"),
@@ -235,6 +254,8 @@ object PrimoSearchParser {
             holdings = holdings.sortedByDescending { it.available == true },
             url = "${PrimoClient.BASE_URL}/discovery/fulldisplay?docid=${Http.enc(recordId)}" +
                 "&context=L&vid=${Http.enc(PrimoClient.VIEW)}&lang=${PrimoClient.LANG}",
+            isbns = isbns,
+            coverUrls = isbns.map(Covers::openLibrary),
         )
     }
 }

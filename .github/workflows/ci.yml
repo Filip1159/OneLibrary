@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [master]
   pull_request:
   workflow_dispatch:
 
@@ -28,9 +28,6 @@ jobs:
           java-version: 25
 
       - uses: gradle/actions/setup-gradle@v4
-
-      # The wrapper may lose its executable bit when committed from Windows.
-      - run: chmod +x gradlew
 
       - name: Unit tests
         run: ./gradlew :app:testDebugUnitTest
@@ -70,8 +67,6 @@ jobs:
           java-version: 25
 
       - uses: gradle/actions/setup-gradle@v4
-
-      - run: chmod +x gradlew
 
       # Hardware acceleration for the emulator on Linux runners.
       - name: Enable KVM
